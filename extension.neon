@@ -5,6 +5,10 @@ parameters:
 		writeOnlyProperty: true
 		noRecordThatWhenApplying: true
 		noStateWriteWhenNotApplying: true
+		applyMethodUsage: true
+		invalidApply: true
+		missingApply: true
+		subscribeMessageType: true
 
 parametersSchema:
 	patchlevelEventSourcing: structure([
@@ -13,6 +17,10 @@ parametersSchema:
 		writeOnlyProperty: bool()
 		noRecordThatWhenApplying: bool()
 		noStateWriteWhenNotApplying: bool()
+		applyMethodUsage: bool()
+		invalidApply: bool()
+		missingApply: bool()
+		subscribeMessageType: bool()
 	])
 
 conditionalTags:
@@ -26,6 +34,14 @@ conditionalTags:
 		phpstan.restrictedMethodUsageExtension: %patchlevelEventSourcing.noRecordThatWhenApplying%
 	Patchlevel\EventSourcingPHPStanExtension\DontWriteStateWhenNotApplyingRule:
 		phpstan.rules.rule: %patchlevelEventSourcing.noStateWriteWhenNotApplying%
+	Patchlevel\EventSourcingPHPStanExtension\ApplyMethodUsageExtension:
+		phpstan.methods.alwaysUsedMethodExtension: %patchlevelEventSourcing.applyMethodUsage%
+	Patchlevel\EventSourcingPHPStanExtension\InvalidApplyRule:
+		phpstan.rules.rule: %patchlevelEventSourcing.invalidApply%
+	Patchlevel\EventSourcingPHPStanExtension\MissingApplyRule:
+		phpstan.rules.rule: %patchlevelEventSourcing.missingApply%
+	Patchlevel\EventSourcingPHPStanExtension\SubscribeMessageTypeExtension:
+		phpstan.broker.expressionTypeResolverExtension: %patchlevelEventSourcing.subscribeMessageType%
 
 services:
 	-
@@ -44,3 +60,17 @@ services:
 
 	-
 		class: Patchlevel\EventSourcingPHPStanExtension\DontWriteStateWhenNotApplyingRule
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\ApplyMethodUsageExtension
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\InvalidApplyRule
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\MissingApplyRule
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\SubscribeMessageTypeExtension
+		arguments:
+			parser: @defaultAnalysisParser

@@ -12,6 +12,10 @@
 * [Write only properties](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#write-only-properties) are reported when apply methods store state that is never read, because state that is not used to check invariants belongs in a projection.
 * [Recording in apply methods](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#recording-in-apply-methods) is reported as an error, because recording events while replaying them leads to duplicated events.
 * [Writing state outside apply methods](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#writing-state-outside-apply-methods) is reported as an error, because state that is not derived from an event is lost when the aggregate is reloaded.
+* [Used apply methods](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#used-apply-methods) are known to PHPStan, so a private apply method is not reported as unused.
+* [Invalid apply methods](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#invalid-apply-methods) are reported, because the library refuses to load an aggregate whose apply methods it cannot map to events.
+* [Missing apply methods](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#missing-apply-methods) are reported when an aggregate records an event it cannot apply, because the library throws in that case.
+* [Typed messages](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#typed-messages) tell PHPStan which event a `Message` in a subscriber contains.
 
 ## Installation
 

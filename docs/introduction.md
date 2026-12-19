@@ -11,6 +11,10 @@ and it catches common mistakes before they ever reach runtime.
 * [Write only properties](getting-started.md#write-only-properties) are reported when apply methods store state that is never read, because state that is not used to check invariants belongs in a projection.
 * [Recording in apply methods](getting-started.md#recording-in-apply-methods) is reported as an error, because recording events while replaying them leads to duplicated events.
 * [Writing state outside apply methods](getting-started.md#writing-state-outside-apply-methods) is reported as an error, because state that is not derived from an event is lost when the aggregate is reloaded.
+* [Used apply methods](getting-started.md#used-apply-methods) are known to PHPStan, so a private apply method is not reported as unused.
+* [Invalid apply methods](getting-started.md#invalid-apply-methods) are reported, because the library refuses to load an aggregate whose apply methods it cannot map to events.
+* [Missing apply methods](getting-started.md#missing-apply-methods) are reported when an aggregate records an event it cannot apply, because the library throws in that case.
+* [Typed messages](getting-started.md#typed-messages) tell PHPStan which event a `Message` in a subscriber contains.
 
 ## Installation
 

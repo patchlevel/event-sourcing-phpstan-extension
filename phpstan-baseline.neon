@@ -1,6 +1,108 @@
 parameters:
 	ignoreErrors:
 		-
+			rawMessage: 'Apply method details.applyEmailChanged() of the child aggregate has to be public, the aggregate root calls it.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Contact.php
+
+		-
+			rawMessage: 'Aggregate Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\Mailbox records Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailBounced, but has no #[Apply] method for this event.'
+			identifier: patchlevel.missingApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Aggregate Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\Mailbox records Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\NameChanged, but has no #[Apply] method for this event.'
+			identifier: patchlevel.missingApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method applyProfileCreated() is private, but it is called from Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot. Make it protected.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method mixed() mixes #[Apply] attributes with and without an event class.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method twice() has more than one #[Apply] attribute without an event class.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method withInterface() applies Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\EmailEvent, which is not a class.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method withNullable() applies null, which is not a class.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method withoutParameter() needs a class as the type of its first parameter or the event class in the #[Apply] attribute.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Apply method withoutType() needs a class as the type of its first parameter or the event class in the #[Apply] attribute.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Event Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged is applied by applyEmailChanged() and applyEmailChangedAgain(), only one apply method per event is allowed.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Event Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailRemoved is applied by withNullable() and twice(), only one apply method per event is allowed.'
+			identifier: patchlevel.invalidApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: Access to an undefined property Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged::$name.
+			identifier: property.notFound
+			count: 1
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: Access to an undefined property Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailVerified::$email.
+			identifier: property.notFound
+			count: 1
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: Access to an undefined property object::$email.
+			identifier: property.notFound
+			count: 3
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: Anonymous function should return string but returns mixed.
+			identifier: return.type
+			count: 1
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: 'Property Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\MailboxProjector::$emails (list<string>) does not accept non-empty-list<mixed>.'
+			identifier: assign.propertyType
+			count: 4
+			path: tests/Invalid/MailboxProjector.php
+
+		-
 			rawMessage: 'Method Patchlevel\EventSourcing\Aggregate\BasicChildAggregate::recordThat() records an event and is called from apply method applyNameChanged().'
 			identifier: patchlevel.noRecordThatWhenApplying
 			count: 1
