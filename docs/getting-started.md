@@ -328,6 +328,47 @@ The rule reports:
 * a private apply method in a class that extends `BasicAggregateRoot`, because the library calls it from there,
 * an apply method of a child aggregate that is not public.
 
+## Missing apply methods
+
+Recording an event also applies it. If the aggregate has no apply method for the event, the library
+throws `ApplyMethodNotFound`. The extension reports the `recordThat()` call:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class Profile extends BasicAggregateRoot
+{
+    #[Id]
+    private Uuid $id;
+
+    public function changeName(string $name): void
+    {
+        $this->recordThat(new NameChanged($name)); // reported
+    }
+
+    #[Apply]
+    protected function applyProfileCreated(ProfileCreated $event): void
+    {
+        $this->id = $event->id;
+    }
+}
+```
+Running PHPStan now produces:
+
+```
+Aggregate Profile records NameChanged, but has no #[Apply] method for this event.
+💡 Add an #[Apply] method or list the event in #[SuppressMissingApply].
+```
+Events listed in `#[SuppressMissingApply]` and events applied by an aggregate named in `#[SharedApplyContext]`
+are not reported, and neither are apply methods of child aggregates.
+
+:::note
+Apply methods are found by the exact class of the event. The rule therefore only checks calls where this class is certain: a `new` expression or a variable whose class is final.
+:::
+
 ## Configuration
 
 All rules are enabled by default. You can deactivate single rules in your `phpstan.neon`,
@@ -343,6 +384,7 @@ parameters:
         noStateWriteWhenNotApplying: false
         applyMethodUsage: false
         invalidApply: false
+        missingApply: false
 ```
 ## Result
 

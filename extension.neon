@@ -7,6 +7,7 @@ parameters:
 		noStateWriteWhenNotApplying: true
 		applyMethodUsage: true
 		invalidApply: true
+		missingApply: true
 
 parametersSchema:
 	patchlevelEventSourcing: structure([
@@ -17,6 +18,7 @@ parametersSchema:
 		noStateWriteWhenNotApplying: bool()
 		applyMethodUsage: bool()
 		invalidApply: bool()
+		missingApply: bool()
 	])
 
 conditionalTags:
@@ -34,6 +36,8 @@ conditionalTags:
 		phpstan.methods.alwaysUsedMethodExtension: %patchlevelEventSourcing.applyMethodUsage%
 	Patchlevel\EventSourcingPHPStanExtension\InvalidApplyRule:
 		phpstan.rules.rule: %patchlevelEventSourcing.invalidApply%
+	Patchlevel\EventSourcingPHPStanExtension\MissingApplyRule:
+		phpstan.rules.rule: %patchlevelEventSourcing.missingApply%
 
 services:
 	-
@@ -58,3 +62,6 @@ services:
 
 	-
 		class: Patchlevel\EventSourcingPHPStanExtension\InvalidApplyRule
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\MissingApplyRule

@@ -7,6 +7,18 @@ parameters:
 			path: tests/Invalid/Contact.php
 
 		-
+			rawMessage: 'Aggregate Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\Mailbox records Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailBounced, but has no #[Apply] method for this event.'
+			identifier: patchlevel.missingApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
+			rawMessage: 'Aggregate Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\Mailbox records Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\NameChanged, but has no #[Apply] method for this event.'
+			identifier: patchlevel.missingApply
+			count: 1
+			path: tests/Invalid/Mailbox.php
+
+		-
 			rawMessage: 'Apply method applyProfileCreated() is private, but it is called from Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot. Make it protected.'
 			identifier: patchlevel.invalidApply
 			count: 1
