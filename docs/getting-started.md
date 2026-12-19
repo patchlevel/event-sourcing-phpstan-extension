@@ -274,6 +274,60 @@ final class Profile implements AggregateRoot
 A private apply method only works if the class uses `AggregateRootAttributeBehaviour` itself. In a class that extends `BasicAggregateRoot` the apply methods have to be protected or public.
 :::
 
+## Invalid apply methods
+
+The library reads the apply methods of an aggregate the first time it is used and throws if it cannot
+map every method to an event. One wrong apply method makes the whole aggregate unusable, and you only
+notice at runtime. The extension reports these mistakes:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class Profile extends BasicAggregateRoot
+{
+    #[Id]
+    private Uuid $id;
+    private string $name;
+
+    #[Apply]
+    protected function applyProfileCreated(ProfileCreated $event): void
+    {
+        $this->id = $event->id;
+        $this->name = $event->name;
+    }
+
+    #[Apply]
+    protected function applyNameChanged(NameChanged $event): void
+    {
+        $this->name = $event->name;
+    }
+
+    #[Apply(NameChanged::class)]
+    protected function applyNameChangedAgain(NameChanged $event): void // reported
+    {
+        $this->name = $event->name;
+    }
+}
+```
+Running PHPStan now produces:
+
+```
+Event NameChanged is applied by applyNameChanged() and applyNameChangedAgain(),
+only one apply method per event is allowed.
+```
+The rule reports:
+
+* an event with more than one apply method,
+* an apply method without an event class, neither in the attribute nor as the type of the first parameter,
+* an event that is not a class, for example an interface or a nullable type,
+* more than one `#[Apply]` attribute without an event class on a method,
+* `#[Apply]` attributes with and without an event class on the same method,
+* a private apply method in a class that extends `BasicAggregateRoot`, because the library calls it from there,
+* an apply method of a child aggregate that is not public.
+
 ## Configuration
 
 All rules are enabled by default. You can deactivate single rules in your `phpstan.neon`,
@@ -288,6 +342,7 @@ parameters:
         noRecordThatWhenApplying: false
         noStateWriteWhenNotApplying: false
         applyMethodUsage: false
+        invalidApply: false
 ```
 ## Result
 

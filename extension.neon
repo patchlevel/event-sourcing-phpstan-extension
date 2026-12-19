@@ -6,6 +6,7 @@ parameters:
 		noRecordThatWhenApplying: true
 		noStateWriteWhenNotApplying: true
 		applyMethodUsage: true
+		invalidApply: true
 
 parametersSchema:
 	patchlevelEventSourcing: structure([
@@ -15,6 +16,7 @@ parametersSchema:
 		noRecordThatWhenApplying: bool()
 		noStateWriteWhenNotApplying: bool()
 		applyMethodUsage: bool()
+		invalidApply: bool()
 	])
 
 conditionalTags:
@@ -30,6 +32,8 @@ conditionalTags:
 		phpstan.rules.rule: %patchlevelEventSourcing.noStateWriteWhenNotApplying%
 	Patchlevel\EventSourcingPHPStanExtension\ApplyMethodUsageExtension:
 		phpstan.methods.alwaysUsedMethodExtension: %patchlevelEventSourcing.applyMethodUsage%
+	Patchlevel\EventSourcingPHPStanExtension\InvalidApplyRule:
+		phpstan.rules.rule: %patchlevelEventSourcing.invalidApply%
 
 services:
 	-
@@ -51,3 +55,6 @@ services:
 
 	-
 		class: Patchlevel\EventSourcingPHPStanExtension\ApplyMethodUsageExtension
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\InvalidApplyRule
