@@ -369,6 +369,35 @@ are not reported, and neither are apply methods of child aggregates.
 Apply methods are found by the exact class of the event. The rule therefore only checks calls where this class is certain: a `new` expression or a variable whose class is final.
 :::
 
+## Typed messages
+
+A subscriber can ask for the whole `Message` instead of the event, for example to read its headers.
+The event inside of the message is then only known as `object`. The extension reads the `#[Subscribe]`
+attribute and tells PHPStan which event the message contains:
+
+```php
+use Patchlevel\EventSourcing\Attribute\Projector;
+use Patchlevel\EventSourcing\Attribute\Subscribe;
+use Patchlevel\EventSourcing\Message\Message;
+
+#[Projector('profile')]
+final class ProfileProjector
+{
+    #[Subscribe(ProfileCreated::class)]
+    public function onProfileCreated(Message $message): void
+    {
+        $event = $message->event(); // ProfileCreated
+
+        echo $event->name;
+    }
+}
+```
+If the method has more than one `#[Subscribe]` attribute, the event is a union of all subscribed events.
+
+:::note
+A type you declare yourself wins, for example `@param Message<ProfileCreated> $message`. The type is also left alone if the method assigns a new value to the parameter.
+:::
+
 ## Configuration
 
 All rules are enabled by default. You can deactivate single rules in your `phpstan.neon`,
@@ -385,6 +414,7 @@ parameters:
         applyMethodUsage: false
         invalidApply: false
         missingApply: false
+        subscribeMessageType: false
 ```
 ## Result
 

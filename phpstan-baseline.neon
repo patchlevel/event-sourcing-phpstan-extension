@@ -73,6 +73,36 @@ parameters:
 			path: tests/Invalid/Mailbox.php
 
 		-
+			rawMessage: Access to an undefined property Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged::$name.
+			identifier: property.notFound
+			count: 1
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: Access to an undefined property Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailVerified::$email.
+			identifier: property.notFound
+			count: 1
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: Access to an undefined property object::$email.
+			identifier: property.notFound
+			count: 3
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: Anonymous function should return string but returns mixed.
+			identifier: return.type
+			count: 1
+			path: tests/Invalid/MailboxProjector.php
+
+		-
+			rawMessage: 'Property Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\MailboxProjector::$emails (list<string>) does not accept non-empty-list<mixed>.'
+			identifier: assign.propertyType
+			count: 4
+			path: tests/Invalid/MailboxProjector.php
+
+		-
 			rawMessage: 'Method Patchlevel\EventSourcing\Aggregate\BasicChildAggregate::recordThat() records an event and is called from apply method applyNameChanged().'
 			identifier: patchlevel.noRecordThatWhenApplying
 			count: 1
