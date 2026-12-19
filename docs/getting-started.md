@@ -362,8 +362,8 @@ Running PHPStan now produces:
 Aggregate Profile records NameChanged, but has no #[Apply] method for this event.
 💡 Add an #[Apply] method or list the event in #[SuppressMissingApply].
 ```
-Events listed in `#[SuppressMissingApply]` and events applied by an aggregate named in `#[SharedApplyContext]`
-are not reported, and neither are apply methods of child aggregates.
+Events listed in `#[SuppressMissingApply]` are not reported. Apply methods of child aggregates and of aggregates
+named in `#[SharedApplyContext]` count as well.
 
 :::note
 Apply methods are found by the exact class of the event. The rule therefore only checks calls where this class is certain: a `new` expression or a variable whose class is final.
@@ -418,11 +418,11 @@ parameters:
 ```
 ## Result
 
-With the extension enabled, PHPStan understands your aggregates: it stops complaining about properties that are
-initialized through events, it reports properties that no apply method ever writes, it reports state that is written but
-never used for a decision, it fails the build when an apply method records an event, and it fails the build when
-aggregate state is written outside an apply method. You get accurate static analysis without writing a single
-annotation. You get accurate static analysis without writing a single annotation.
+With the extension enabled, PHPStan understands your aggregates and subscribers: it stops complaining about properties
+that are initialized through events, it knows that apply methods are used, and it knows the event inside of a message.
+It also reports properties that no apply method ever writes, state that is written but never used for a decision,
+events that are recorded in an apply method or without one, apply methods the library cannot use, and aggregate state
+that is written outside an apply method. You get accurate static analysis without writing a single annotation.
 
 ## Learn more
 
