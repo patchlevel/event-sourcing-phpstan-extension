@@ -5,6 +5,7 @@ parameters:
 		writeOnlyProperty: true
 		noRecordThatWhenApplying: true
 		noStateWriteWhenNotApplying: true
+		applyMethodUsage: true
 
 parametersSchema:
 	patchlevelEventSourcing: structure([
@@ -13,6 +14,7 @@ parametersSchema:
 		writeOnlyProperty: bool()
 		noRecordThatWhenApplying: bool()
 		noStateWriteWhenNotApplying: bool()
+		applyMethodUsage: bool()
 	])
 
 conditionalTags:
@@ -26,6 +28,8 @@ conditionalTags:
 		phpstan.restrictedMethodUsageExtension: %patchlevelEventSourcing.noRecordThatWhenApplying%
 	Patchlevel\EventSourcingPHPStanExtension\DontWriteStateWhenNotApplyingRule:
 		phpstan.rules.rule: %patchlevelEventSourcing.noStateWriteWhenNotApplying%
+	Patchlevel\EventSourcingPHPStanExtension\ApplyMethodUsageExtension:
+		phpstan.methods.alwaysUsedMethodExtension: %patchlevelEventSourcing.applyMethodUsage%
 
 services:
 	-
@@ -44,3 +48,6 @@ services:
 
 	-
 		class: Patchlevel\EventSourcingPHPStanExtension\DontWriteStateWhenNotApplyingRule
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\ApplyMethodUsageExtension

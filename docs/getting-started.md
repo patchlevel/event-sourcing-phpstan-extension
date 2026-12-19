@@ -243,6 +243,37 @@ properties.
 This also applies to helper methods inside the aggregate: a private method that assigns a property is reported at the offending line, no matter where it is called from.
 :::
 
+## Used apply methods
+
+Your code never calls an apply method itself, the library does that when an event is recorded or the
+aggregate is loaded. PHPStan cannot see these calls and reports a private apply method as unused.
+The extension marks every method with the `#[Apply]` attribute as used:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\AggregateRootAttributeBehaviour;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class Profile implements AggregateRoot
+{
+    use AggregateRootAttributeBehaviour;
+
+    #[Id]
+    private Uuid $id;
+
+    #[Apply]
+    private function applyProfileCreated(ProfileCreated $event): void // not reported
+    {
+        $this->id = $event->id;
+    }
+}
+```
+:::warning
+A private apply method only works if the class uses `AggregateRootAttributeBehaviour` itself. In a class that extends `BasicAggregateRoot` the apply methods have to be protected or public.
+:::
+
 ## Configuration
 
 All rules are enabled by default. You can deactivate single rules in your `phpstan.neon`,
@@ -256,6 +287,7 @@ parameters:
         writeOnlyProperty: false
         noRecordThatWhenApplying: false
         noStateWriteWhenNotApplying: false
+        applyMethodUsage: false
 ```
 ## Result
 
