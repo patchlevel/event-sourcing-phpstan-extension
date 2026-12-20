@@ -527,8 +527,8 @@ parameters:
 With the extension enabled, PHPStan understands your aggregates and subscribers: it stops complaining about properties
 that are initialized through events, it knows that apply methods are used, and it knows the event inside of a message.
 It also reports properties that no apply method ever writes, state that is written but never used for a decision,
-events that are recorded in an apply method or without one, apply methods the library cannot use, and aggregate state
-that is written outside an apply method. You get accurate static analysis without writing a single annotation.
+events that are recorded in an apply method or without one, apply methods, handlers and subscribers the library cannot
+use, and aggregate state that is written outside an apply method. You get accurate static analysis without writing a single annotation.
 
 ## Learn more
 
