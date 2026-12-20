@@ -7,6 +7,7 @@ namespace Patchlevel\EventSourcingPHPStanExtension\Tests\Valid;
 use Patchlevel\EventSourcing\Attribute\Projector;
 use Patchlevel\EventSourcing\Attribute\Subscribe;
 use Patchlevel\EventSourcing\Message\Message;
+use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailBounced;
 use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged;
 use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailVerified;
 
@@ -35,14 +36,14 @@ final class MailboxProjector
         );
     }
 
-    #[Subscribe(EmailChanged::class)]
     #[Subscribe(EmailVerified::class)]
+    #[Subscribe(EmailBounced::class)]
     public function onEmail(Message $message): void
     {
         $event = $message->event();
 
-        if ($event instanceof EmailChanged) {
-            $this->emails[] = $event->email;
+        if ($event instanceof EmailBounced) {
+            $this->emails[] = $event::class;
 
             return;
         }

@@ -7,8 +7,11 @@ namespace Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid;
 use Patchlevel\EventSourcing\Attribute\Projector;
 use Patchlevel\EventSourcing\Attribute\Subscribe;
 use Patchlevel\EventSourcing\Message\Message;
+use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailBounced;
 use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged;
+use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailRemoved;
 use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailVerified;
+use Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\NameChanged;
 
 #[Projector('invalid_mailbox')]
 final class MailboxProjector
@@ -22,20 +25,14 @@ final class MailboxProjector
         $this->emails[] = $message->event()->name;
     }
 
-    #[Subscribe(Subscribe::ALL)]
-    public function allEvents(Message $message): void
-    {
-        $this->emails[] = $message->event()->email;
-    }
-
-    #[Subscribe(EmailChanged::class)]
+    #[Subscribe(EmailRemoved::class)]
     public function reassigned(Message $message): void
     {
         $message = self::other();
         $this->emails[] = $message->event()->email;
     }
 
-    #[Subscribe(EmailChanged::class)]
+    #[Subscribe(EmailBounced::class)]
     public function shadowed(Message $message): void
     {
         $read = static fn (Message $message): string => $message->event()->email;
@@ -43,7 +40,7 @@ final class MailboxProjector
     }
 
     /** @param Message<EmailVerified> $message */
-    #[Subscribe(EmailChanged::class)]
+    #[Subscribe(NameChanged::class)]
     public function documented(Message $message): void
     {
         $this->emails[] = $message->event()->email;

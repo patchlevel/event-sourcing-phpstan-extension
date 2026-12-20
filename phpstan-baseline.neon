@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			rawMessage: Access to an undefined property object::$email.
+			identifier: property.notFound
+			count: 1
+			path: tests/Invalid/AllEventsProjector.php
+
+		-
+			rawMessage: 'Property Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\AllEventsProjector::$emails (list<string>) does not accept non-empty-list<mixed>.'
+			identifier: assign.propertyType
+			count: 1
+			path: tests/Invalid/AllEventsProjector.php
+
+		-
 			rawMessage: 'Apply method details.applyEmailChanged() of the child aggregate has to be public, the aggregate root calls it.'
 			identifier: patchlevel.invalidApply
 			count: 1
@@ -81,7 +93,7 @@ parameters:
 		-
 			rawMessage: Access to an undefined property object::$email.
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: tests/Invalid/MailboxProjector.php
 
 		-
@@ -93,7 +105,7 @@ parameters:
 		-
 			rawMessage: 'Property Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\MailboxProjector::$emails (list<string>) does not accept non-empty-list<mixed>.'
 			identifier: assign.propertyType
-			count: 4
+			count: 3
 			path: tests/Invalid/MailboxProjector.php
 
 		-
