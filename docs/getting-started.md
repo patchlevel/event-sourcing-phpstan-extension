@@ -243,6 +243,161 @@ properties.
 This also applies to helper methods inside the aggregate: a private method that assigns a property is reported at the offending line, no matter where it is called from.
 :::
 
+## Used apply methods
+
+Your code never calls an apply method itself, the library does that when an event is recorded or the
+aggregate is loaded. PHPStan cannot see these calls and reports a private apply method as unused.
+The extension marks every method with the `#[Apply]` attribute as used:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\AggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\AggregateRootAttributeBehaviour;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class Profile implements AggregateRoot
+{
+    use AggregateRootAttributeBehaviour;
+
+    #[Id]
+    private Uuid $id;
+
+    #[Apply]
+    private function applyProfileCreated(ProfileCreated $event): void // not reported
+    {
+        $this->id = $event->id;
+    }
+}
+```
+:::warning
+A private apply method only works if the class uses `AggregateRootAttributeBehaviour` itself. In a class that extends `BasicAggregateRoot` the apply methods have to be protected or public.
+:::
+
+## Invalid apply methods
+
+The library reads the apply methods of an aggregate the first time it is used and throws if it cannot
+map every method to an event. One wrong apply method makes the whole aggregate unusable, and you only
+notice at runtime. The extension reports these mistakes:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class Profile extends BasicAggregateRoot
+{
+    #[Id]
+    private Uuid $id;
+    private string $name;
+
+    #[Apply]
+    protected function applyProfileCreated(ProfileCreated $event): void
+    {
+        $this->id = $event->id;
+        $this->name = $event->name;
+    }
+
+    #[Apply]
+    protected function applyNameChanged(NameChanged $event): void
+    {
+        $this->name = $event->name;
+    }
+
+    #[Apply(NameChanged::class)]
+    protected function applyNameChangedAgain(NameChanged $event): void // reported
+    {
+        $this->name = $event->name;
+    }
+}
+```
+Running PHPStan now produces:
+
+```
+Event NameChanged is applied by applyNameChanged() and applyNameChangedAgain(),
+only one apply method per event is allowed.
+```
+The rule reports:
+
+* an event with more than one apply method,
+* an apply method without an event class, neither in the attribute nor as the type of the first parameter,
+* an event that is not a class, for example an interface or a scalar type,
+* more than one `#[Apply]` attribute without an event class on a method,
+* `#[Apply]` attributes with and without an event class on the same method,
+* a private apply method in a class that extends `BasicAggregateRoot`, because the library calls it from there,
+* an apply method of a child aggregate that is not public.
+
+## Missing apply methods
+
+Recording an event also applies it. If the aggregate has no apply method for the event, the library
+throws `ApplyMethodNotFound`. The extension reports the `recordThat()` call:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class Profile extends BasicAggregateRoot
+{
+    #[Id]
+    private Uuid $id;
+
+    public function changeName(string $name): void
+    {
+        $this->recordThat(new NameChanged($name)); // reported
+    }
+
+    #[Apply]
+    protected function applyProfileCreated(ProfileCreated $event): void
+    {
+        $this->id = $event->id;
+    }
+}
+```
+Running PHPStan now produces:
+
+```
+Aggregate Profile records NameChanged, but has no #[Apply] method for this event.
+💡 Add an #[Apply] method or list the event in #[SuppressMissingApply].
+```
+Events listed in `#[SuppressMissingApply]` are not reported. Apply methods of child aggregates and of aggregates
+named in `#[SharedApplyContext]` count as well.
+
+:::note
+Apply methods are found by the exact class of the event. The rule therefore only checks calls where this class is certain: a `new` expression or a variable whose class is final.
+:::
+
+## Typed messages
+
+A subscriber can ask for the whole `Message` instead of the event, for example to read its headers.
+The event inside of the message is then only known as `object`. The extension reads the `#[Subscribe]`
+attribute and tells PHPStan which event the message contains:
+
+```php
+use Patchlevel\EventSourcing\Attribute\Projector;
+use Patchlevel\EventSourcing\Attribute\Subscribe;
+use Patchlevel\EventSourcing\Message\Message;
+
+#[Projector('profile')]
+final class ProfileProjector
+{
+    #[Subscribe(ProfileCreated::class)]
+    public function onProfileCreated(Message $message): void
+    {
+        $event = $message->event(); // ProfileCreated
+
+        echo $event->name;
+    }
+}
+```
+If the method has more than one `#[Subscribe]` attribute, the event is a union of all subscribed events.
+
+:::note
+A type you declare yourself wins, for example `@param Message<ProfileCreated> $message`. The type is also left alone if the method assigns a new value to the parameter.
+:::
+
 ## Configuration
 
 All rules are enabled by default. You can deactivate single rules in your `phpstan.neon`,
@@ -256,14 +411,18 @@ parameters:
         writeOnlyProperty: false
         noRecordThatWhenApplying: false
         noStateWriteWhenNotApplying: false
+        applyMethodUsage: false
+        invalidApply: false
+        missingApply: false
+        subscribeMessageType: false
 ```
 ## Result
 
-With the extension enabled, PHPStan understands your aggregates: it stops complaining about properties that are
-initialized through events, it reports properties that no apply method ever writes, it reports state that is written but
-never used for a decision, it fails the build when an apply method records an event, and it fails the build when
-aggregate state is written outside an apply method. You get accurate static analysis without writing a single
-annotation. You get accurate static analysis without writing a single annotation.
+With the extension enabled, PHPStan understands your aggregates and subscribers: it stops complaining about properties
+that are initialized through events, it knows that apply methods are used, and it knows the event inside of a message.
+It also reports properties that no apply method ever writes, state that is written but never used for a decision,
+events that are recorded in an apply method or without one, apply methods the library cannot use, and aggregate state
+that is written outside an apply method. You get accurate static analysis without writing a single annotation.
 
 ## Learn more
 
