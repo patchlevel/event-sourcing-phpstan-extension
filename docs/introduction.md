@@ -15,6 +15,7 @@ and it catches common mistakes before they ever reach runtime.
 * [Invalid apply methods](getting-started.md#invalid-apply-methods) are reported, because the library refuses to load an aggregate whose apply methods it cannot map to events.
 * [Missing apply methods](getting-started.md#missing-apply-methods) are reported when an aggregate records an event it cannot apply, because the library throws in that case.
 * [Typed messages](getting-started.md#typed-messages) tell PHPStan which event a `Message` in a subscriber contains.
+* [Invalid handlers](getting-started.md#invalid-handlers) are reported when the command bus or the query bus cannot call a `#[Handle]` or `#[Answer]` method.
 
 ## Installation
 

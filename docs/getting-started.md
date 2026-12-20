@@ -398,6 +398,68 @@ If the method has more than one `#[Subscribe]` attribute, the event is a union o
 A type you declare yourself wins, for example `@param Message<ProfileCreated> $message`. The type is also left alone if the method assigns a new value to the parameter.
 :::
 
+## Invalid handlers
+
+The command bus and the query bus find their handlers by the `#[Handle]` and `#[Answer]` attributes and read
+the command or query from the first parameter. A method they cannot use fails when the bus is built or when
+the command is dispatched. The extension reports these mistakes:
+
+```php
+use Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot;
+use Patchlevel\EventSourcing\Aggregate\Uuid;
+use Patchlevel\EventSourcing\Attribute\Apply;
+use Patchlevel\EventSourcing\Attribute\Handle;
+use Patchlevel\EventSourcing\Attribute\Id;
+
+final class ChangeName
+{
+    public function __construct(
+        public readonly Uuid $id, // the #[Id] attribute is missing
+        public readonly string $name,
+    ) {
+    }
+}
+
+final class Profile extends BasicAggregateRoot
+{
+    #[Id]
+    private Uuid $id;
+
+    #[Handle]
+    public function changeName(ChangeName $command): void // reported
+    {
+        $this->recordThat(new NameChanged($command->name));
+    }
+
+    #[Apply]
+    protected function applyProfileCreated(ProfileCreated $event): void
+    {
+        $this->id = $event->id;
+    }
+}
+```
+Running PHPStan now produces:
+
+```
+Command ChangeName handled by changeName() needs a property with the #[Id] attribute,
+the aggregate is loaded by it.
+```
+The rule reports for every handler:
+
+* a `#[Handle]` method without a command class, neither in the attribute nor as the type of the first parameter. The type has to be a class, an interface or a union of those, nullable types are not supported,
+* an `#[Answer]` method without a query class. Here the type has to be a single class or interface, a union is not supported.
+
+For handlers in aggregates it also reports:
+
+* a command without a property with the `#[Id]` attribute, or with one that cannot be an `AggregateRootId`, if the handler is not static,
+* a static handler that does not return the aggregate,
+* a further parameter that is neither a class nor has the `#[Inject]` attribute, because it is filled with a service. The `#[Autowire]` attributes of Symfony are accepted too, the bundle supports them.
+
+Handlers in other classes are called directly by the library. For them it reports:
+
+* a method that is not public,
+* a required parameter after the command or query.
+
 ## Configuration
 
 All rules are enabled by default. You can deactivate single rules in your `phpstan.neon`,
@@ -415,6 +477,7 @@ parameters:
         invalidApply: false
         missingApply: false
         subscribeMessageType: false
+        invalidHandler: false
 ```
 ## Result
 

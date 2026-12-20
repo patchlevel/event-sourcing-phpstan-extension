@@ -19,6 +19,84 @@ parameters:
 			path: tests/Invalid/Contact.php
 
 		-
+			rawMessage: 'Command Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Command\RemoveEmail handled by withoutId() needs a property with the #[Id] attribute, the aggregate is loaded by it.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/Inbox.php
+
+		-
+			rawMessage: 'Parameter $prefix of command handler withScalarService() needs a class as its type or the #[Inject] attribute, it is filled with a service.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/Inbox.php
+
+		-
+			rawMessage: 'Property Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Command\VerifyEmail::$id is the #[Id] of a command handled by withWrongId() and has to be an AggregateRootId.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/Inbox.php
+
+		-
+			rawMessage: 'Static command handler createWithoutReturn() has to return the aggregate it creates.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/Inbox.php
+
+		-
+			rawMessage: 'Command handler notPublic() has to be public, the library calls it.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Command handler withNullable() needs a class or a union of classes as the type of its first parameter or the command class in the #[Handle] attribute.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Command handler withObject() needs a class or a union of classes as the type of its first parameter or the command class in the #[Handle] attribute.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Command handler withSecondParameter() is only called with the command, parameter $prefix cannot be filled.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Command handler withSelf() needs a class or a union of classes as the type of its first parameter or the command class in the #[Handle] attribute.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Command handler withoutParameter() needs a class or a union of classes as the type of its first parameter or the command class in the #[Handle] attribute.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Method Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\InboxService::privateAnswer() is unused.'
+			identifier: method.unused
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Query handler privateAnswer() has to be public, the library calls it.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
+			rawMessage: 'Query handler withUnion() needs a class as the type of its first parameter or the query class in the #[Answer] attribute.'
+			identifier: patchlevel.invalidHandler
+			count: 1
+			path: tests/Invalid/InboxService.php
+
+		-
 			rawMessage: 'Aggregate Patchlevel\EventSourcingPHPStanExtension\Tests\Invalid\Mailbox records Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailBounced, but has no #[Apply] method for this event.'
 			identifier: patchlevel.missingApply
 			count: 1
@@ -171,6 +249,12 @@ parameters:
 		-
 			rawMessage: 'Method Patchlevel\EventSourcing\Aggregate\BasicAggregateRoot::recordThat() records an event and is called from apply method applyProfileCreated().'
 			identifier: patchlevel.noRecordThatWhenApplying
+			count: 1
+			path: tests/Invalid/Profile.php
+
+		-
+			rawMessage: 'Parameter $name of command handler create() needs a class as its type or the #[Inject] attribute, it is filled with a service.'
+			identifier: patchlevel.invalidHandler
 			count: 1
 			path: tests/Invalid/Profile.php
 
