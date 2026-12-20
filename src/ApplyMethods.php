@@ -14,6 +14,7 @@ use PHPStan\Reflection\ReflectionProvider;
 use PHPStan\Type\IntersectionType;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\Type;
+use PHPStan\Type\TypeCombinator;
 use PHPStan\Type\UnionType;
 use PHPStan\Type\VerbosityLevel;
 
@@ -239,6 +240,13 @@ final class ApplyMethods
         }
 
         $type = $parameters[0]->getNativeType();
+
+        // a class that may be null is still a single named type, the library reads the class from it
+        $withoutNull = TypeCombinator::removeNull($type);
+
+        if (!$withoutNull instanceof UnionType) {
+            $type = $withoutNull;
+        }
 
         if ($type instanceof MixedType || $type instanceof IntersectionType) {
             return null;

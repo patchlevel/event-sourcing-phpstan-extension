@@ -43,7 +43,7 @@ parameters:
 			path: tests/Invalid/Mailbox.php
 
 		-
-			rawMessage: 'Apply method withNullable() applies null, which is not a class.'
+			rawMessage: 'Apply method withScalar() applies string, which is not a class.'
 			identifier: patchlevel.invalidApply
 			count: 1
 			path: tests/Invalid/Mailbox.php
@@ -62,12 +62,6 @@ parameters:
 
 		-
 			rawMessage: 'Event Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged is applied by applyEmailChanged() and applyEmailChangedAgain(), only one apply method per event is allowed.'
-			identifier: patchlevel.invalidApply
-			count: 1
-			path: tests/Invalid/Mailbox.php
-
-		-
-			rawMessage: 'Event Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailRemoved is applied by withNullable() and twice(), only one apply method per event is allowed.'
 			identifier: patchlevel.invalidApply
 			count: 1
 			path: tests/Invalid/Mailbox.php
