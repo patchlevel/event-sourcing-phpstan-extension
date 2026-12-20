@@ -17,6 +17,7 @@
 * [Missing apply methods](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#missing-apply-methods) are reported when an aggregate records an event it cannot apply, because the library throws in that case.
 * [Typed messages](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#typed-messages) tell PHPStan which event a `Message` in a subscriber contains.
 * [Invalid handlers](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#invalid-handlers) are reported when the command bus or the query bus cannot call a `#[Handle]` or `#[Answer]` method.
+* [Invalid subscribers](https://patchlevel.dev/docs/event-sourcing-phpstan-extension/latest/getting-started#invalid-subscribers) are reported when the library cannot use the methods of a subscriber, projector or processor.
 
 ## Installation
 

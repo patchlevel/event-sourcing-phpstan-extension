@@ -43,6 +43,48 @@ parameters:
 			path: tests/Invalid/Inbox.php
 
 		-
+			rawMessage: '#[Setup] is used on setup() and setupAgain(), only one method is allowed.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
+			rawMessage: '#[Teardown] on teardown() and #[Cleanup] on cleanup() cannot be used together.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
+			rawMessage: 'Event Patchlevel\EventSourcingPHPStanExtension\Tests\Valid\Events\EmailChanged is subscribed by onEmailChanged() and onEmailChangedAgain(), a subscriber can only listen once to an event.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
+			rawMessage: 'Parameter $event of subscriber method withUnion() must not have a union or intersection type.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
+			rawMessage: 'Parameter $event of subscriber method withoutType() needs a type.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
+			rawMessage: 'Subscriber method notPublic() has to be public, the library calls it.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
+			rawMessage: 'The subscriber subscribes single events and all events, only one of both is allowed.'
+			identifier: patchlevel.invalidSubscriber
+			count: 1
+			path: tests/Invalid/InboxProjector.php
+
+		-
 			rawMessage: 'Command handler notPublic() has to be public, the library calls it.'
 			identifier: patchlevel.invalidHandler
 			count: 1
