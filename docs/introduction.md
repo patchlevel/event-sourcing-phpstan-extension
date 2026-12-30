@@ -1,4 +1,4 @@
-# event-sourcing-phpstan-extension
+# PHPStan Extension for Event Sourcing
 
 A [PHPStan](https://phpstan.org/) extension for the [patchlevel/event-sourcing](https://github.com/patchlevel/event-sourcing) library.
 It teaches PHPStan how aggregates work so that static analysis stays accurate on event sourced code,
