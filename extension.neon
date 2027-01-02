@@ -9,6 +9,8 @@ parameters:
 		invalidApply: true
 		missingApply: true
 		subscribeMessageType: true
+		invalidHandler: true
+		invalidSubscriber: true
 
 parametersSchema:
 	patchlevelEventSourcing: structure([
@@ -21,6 +23,8 @@ parametersSchema:
 		invalidApply: bool()
 		missingApply: bool()
 		subscribeMessageType: bool()
+		invalidHandler: bool()
+		invalidSubscriber: bool()
 	])
 
 conditionalTags:
@@ -42,6 +46,10 @@ conditionalTags:
 		phpstan.rules.rule: %patchlevelEventSourcing.missingApply%
 	Patchlevel\EventSourcingPHPStanExtension\SubscribeMessageTypeExtension:
 		phpstan.broker.expressionTypeResolverExtension: %patchlevelEventSourcing.subscribeMessageType%
+	Patchlevel\EventSourcingPHPStanExtension\InvalidHandlerRule:
+		phpstan.rules.rule: %patchlevelEventSourcing.invalidHandler%
+	Patchlevel\EventSourcingPHPStanExtension\InvalidSubscriberRule:
+		phpstan.rules.rule: %patchlevelEventSourcing.invalidSubscriber%
 
 services:
 	-
@@ -74,3 +82,9 @@ services:
 		class: Patchlevel\EventSourcingPHPStanExtension\SubscribeMessageTypeExtension
 		arguments:
 			parser: @defaultAnalysisParser
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\InvalidHandlerRule
+
+	-
+		class: Patchlevel\EventSourcingPHPStanExtension\InvalidSubscriberRule
